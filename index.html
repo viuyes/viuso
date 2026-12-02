@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0f172a">
+  <title>Mengalihkan Anda...</title>
+  <meta name="description" content="Anda akan segera diarahkan ke halaman tujuan.">
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; min-height: 100vh; display: grid; place-items: center;
+      padding: 24px; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      color: #e5e7eb; background: radial-gradient(circle at top, #1e3a5f 0, #0f172a 48%, #080d18 100%);
+    }
+    .panel {
+      width: min(100%, 420px); padding: 34px 26px; text-align: center;
+      background: rgba(15, 23, 42, .82); border: 1px solid rgba(148,163,184,.2);
+      border-radius: 22px; box-shadow: 0 24px 70px rgba(0,0,0,.35);
+    }
+    .spinner {
+      width: 58px; height: 58px; margin: 0 auto 22px; border-radius: 50%;
+      border: 5px solid rgba(148,163,184,.22); border-top-color: #60a5fa;
+      animation: spin .8s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    h1 { margin: 0 0 10px; font-size: 1.45rem; letter-spacing: -.02em; }
+    p { margin: 0; color: #aebbd0; line-height: 1.6; font-size: .95rem; }
+    .track { height: 7px; margin: 26px 0 13px; overflow: hidden; border-radius: 99px; background: #263449; }
+    .bar { width: 0; height: 100%; border-radius: inherit; background: linear-gradient(90deg,#3b82f6,#38bdf8); animation: load 1s linear forwards; }
+    @keyframes load { to { width: 100%; } }
+    #status { color: #cbd5e1; font-size: .85rem; }
+    a { color: #93c5fd; overflow-wrap: anywhere; }
+    .fallback { margin-top: 20px; font-size: .85rem; }
+  </style>
+</head>
+<body>
+  <main class="panel">
+    <div class="spinner" aria-hidden="true"></div>
+    <h1>Sedang mengalihkan...</h1>
+    <p>Mohon tunggu sebentar. Anda akan segera menuju halaman tujuan.</p>
+    <div class="track" aria-hidden="true"><div class="bar"></div></div>
+    <div id="status" role="status" aria-live="polite">Mengalihkan dalam 1 detik...</div>
+    <p class="fallback" id="fallback" hidden>Jika tidak dialihkan otomatis, <a id="manual" href="#">klik di sini</a>.</p>
+  </main>
+  <script>
+    // Masukkan beberapa URL tujuan di dalam daftar ini.
+    const TARGET_URLS = [
+      "https://s.shopee.co.id/70M1NWxI0p",
+      "https://s.shopee.co.id/4B1q0MTogU",
+      "https://s.shopee.co.id/2gD2Db0bWE"
+    ];
+
+    // Waktu tunggu sebelum redirect (dalam detik).
+    const DELAY_SECONDS = 1;
+
+    const statusEl = document.getElementById("status");
+    const fallbackEl = document.getElementById("fallback");
+    const manualLink = document.getElementById("manual");
+
+    // Pilih satu URL secara acak dari daftar.
+    const validTargets = TARGET_URLS.filter(value => {
+      try {
+        const parsed = new URL(value);
+        return ["http:", "https:"].includes(parsed.protocol);
+      } catch {
+        return false;
+      }
+    });
+
+    if (validTargets.length === 0) {
+      statusEl.textContent = "Belum ada URL tujuan yang valid. Silakan periksa pengaturan.";
+      document.querySelector(".spinner").style.display = "none";
+      document.querySelector(".track").style.display = "none";
+      throw new Error("Tambahkan setidaknya satu URL HTTP/HTTPS yang valid.");
+    }
+
+    const destination = validTargets[Math.floor(Math.random() * validTargets.length)];
+    manualLink.href = destination;
+    fallbackEl.hidden = false;
+
+    let remaining = DELAY_SECONDS;
+    statusEl.textContent = `Mengalihkan dalam ${remaining} detik...`;
+
+    const timer = setInterval(() => {
+      remaining -= 1;
+      if (remaining > 0) {
+        statusEl.textContent = `Mengalihkan dalam ${remaining} detik...`;
+      } else {
+        clearInterval(timer);
+        statusEl.textContent = "Membuka halaman tujuan...";
+        window.location.replace(destination);
+      }
+    }, 1000);
+  </script>
+</body>
+</html>
